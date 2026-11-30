@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> </title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#152238;
+    --navy-2:#1f3252;
+    --paper:#faf7f0;
+    --paper-line:#e8e1d0;
+    --brass:#a9822f;
+    --brass-light:#c9a45c;
+    --ink:#20232b;
+    --muted:#6b7280;
+    --danger:#b3432b;
+    --field-bg:#ffffff;
+    --field-border:#d7dbe3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--navy);color:var(--ink);}
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- LEFT: FORM ---------- */
+  .panel-form{
+    width:400px;flex-shrink:0;background:var(--navy);color:#e9edf5;
+    padding:28px 26px 60px;overflow-y:auto;max-height:100vh;
+    border-right:1px solid rgba(255,255,255,.08);
+  }
+  .brand{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;}
+  .brand-mark{width:10px;height:10px;background:var(--brass-light);border-radius:2px;transform:rotate(45deg);}
+  .brand h1{font-family:'Source Serif 4',serif;font-size:19px;font-weight:600;margin:0;letter-spacing:.2px;}
+  .brand-sub{font-size:11.5px;color:#9aa5b8;margin:2px 0 26px 18px;letter-spacing:.3px;}
+
+  .field-group{margin-bottom:20px;}
+  .field-group.section-start{
+    margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);
+  }
+  .section-label{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--brass-light);
+    font-weight:600;margin-bottom:14px;
+  }
+  label{display:block;font-size:12.5px;color:#b7c0d1;margin-bottom:6px;font-weight:500;}
+  label .req{color:var(--brass-light);}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%;padding:9px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06);color:#f2f4f8;font-size:13.5px;font-family:'Inter',sans-serif;
+    transition:border-color .15s, background .15s;
+  }
+  textarea{resize:vertical;min-height:52px;line-height:1.4;}
+  input::placeholder, textarea::placeholder{color:#5c6579;}
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--brass-light);background:rgba(255,255,255,.1);
+  }
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%23b7c0d1'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;}
+  select option{background:#1f3252;color:#f2f4f8;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .hint{font-size:11px;color:#7c869c;margin-top:5px;line-height:1.4;}
+
+  .actions{margin-top:32px;display:flex;flex-direction:column;gap:10px;}
+  .btn{
+    border:none;border-radius:8px;padding:13px 16px;font-size:13.5px;font-weight:600;
+    cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:.2px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{background:var(--brass-light);color:#1a1200;}
+  .btn-primary:hover{background:#d6b370;}
+  .btn-secondary{background:rgba(255,255,255,.08);color:#e9edf5;border:1px solid rgba(255,255,255,.16);}
+  .btn-secondary:hover{background:rgba(255,255,255,.14);}
+
+  /* ---------- RIGHT: PREVIEW ---------- */
+  .panel-preview{flex:1;background:#3a3f4b;padding:36px;overflow-y:auto;max-height:100vh;}
+  .toolbar{
+    max-width:210mm;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;
+    color:#d7dbe3;font-size:12.5px;
+  }
+  .toolbar .status{display:flex;align-items:center;gap:7px;}
+  .dot{width:7px;height:7px;border-radius:50%;background:#e0a94a;}
+  .dot.ok{background:#5fbf7a;}
+
+  .paper{
+    width:210mm;max-width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+    padding:20mm 18mm;font-family:'Source Serif 4',serif;color:var(--ink);
+    line-height:1.6;font-size:13.2px;
+    box-sizing:border-box;
+  }
+  .paper .missing{color:var(--danger);font-weight:600;background:rgba(179,67,43,.08);padding:0 3px;border-radius:3px;}
+  .paper .filled{color:var(--navy-2);font-weight:700;}
+
+  .doc-mast{text-align:center;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--brass);}
+  .doc-hr{border:none;border-top:1px solid var(--paper-line);margin:14px 0 22px;}
+  .doc-title{text-align:center;font-size:23px;font-weight:700;letter-spacing:.3px;margin:0 0 4px;}
+  .doc-sub{text-align:center;font-style:italic;color:var(--muted);font-size:13px;margin-bottom:26px;}
+
+  table.meta{width:100%;border-collapse:collapse;margin-bottom:26px;border:1px solid var(--paper-line);}
+  table.meta td{border:1px solid var(--paper-line);padding:9px 12px;font-size:12px;vertical-align:top;}
+  table.meta tr{break-inside:avoid;page-break-inside:avoid;}
+  table.meta td.k{width:34%;font-weight:600;background:#f2ede1;}
+
+  .warn{text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.4px;margin:8px 0 4px;break-inside:avoid;page-break-inside:avoid;}
+  .warn.sub{font-weight:400;text-align:center;font-size:12px;margin-bottom:24px;color:var(--muted);}
+
+  h2.article{
+    font-size:14.5px;text-align:center;letter-spacing:1px;margin:36px 0 18px;font-weight:700;
+    border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);padding:8px 0;
+    break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;
+  }
+  h3.clause{font-size:13.5px;font-weight:700;margin:22px 0 10px;break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}
+  .page-start{break-before:page;page-break-before:always;}
+  p{margin:0 0 12px;text-align:justify;break-inside:avoid;page-break-inside:avoid;orphans:3;widows:3;}
+  .indent{padding-left:22px;}
+
+  .party-box{border:1px solid var(--ink);padding:16px 18px;margin-bottom:2px;break-inside:avoid;page-break-inside:avoid;}
+  .party-box p{margin:0 0 8px;line-height:1.5;}
+  .party-title{font-weight:700;margin-bottom:8px;}
+  .and-center{text-align:center;font-weight:700;margin:14px 0;break-inside:avoid;page-break-inside:avoid;}
+  .parties-wrap{break-inside:avoid;page-break-inside:avoid;}
+
+  table.sched{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:11.8px;break-inside:avoid;page-break-inside:avoid;}
+  table.sched th,table.sched td{border:1px solid var(--paper-line);padding:7px 10px;text-align:left;}
+  table.sched tr{break-inside:avoid;page-break-inside:avoid;}
+  table.sched th{background:#f2ede1;font-weight:700;}
+
+  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink);margin:20px 0;break-inside:avoid;page-break-inside:avoid;}
+  .sig-cell{padding:14px 16px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);font-size:12px;break-inside:avoid;page-break-inside:avoid;}
+  .sig-cell:nth-child(2n){border-right:none;}
+  .sig-cell b{display:block;margin-bottom:2px;}
+  .sig-cell .stamp-img{width:90px;height:90px;object-fit:contain;display:block;margin-top:2px;}
+  .sig-label{font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.5px;background:#f2ede1;}
+
+  .end-mark{text-align:center;margin-top:40px;font-family:'JetBrains Mono',monospace;letter-spacing:4px;color:var(--brass);font-size:11px;break-inside:avoid;page-break-inside:avoid;}
+
+  .print-footer{display:none;}
+
+  @media print{
+    body{margin:0;background:#fff;}
+    body *{visibility:hidden;}
+    .paper, .paper *{visibility:visible;}
+    .paper{position:absolute;top:0;left:0;box-shadow:none;width:100%;max-width:100%;min-height:0;padding:0;margin:0;}
+    .missing{color:#b3432b !important;}
+
+    .print-footer,.print-footer *{visibility:visible;}
+    .print-footer{
+      display:block;position:fixed;bottom:0;left:0;right:0;
+      padding:3mm 15mm 0;margin:0;
+      font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;
+      color:var(--muted);text-align:center;
+      border-top:1px solid var(--paper-line);background:var(--paper);
+    }
+  }
+  @page{
+    size:A4;
+    margin:20mm 15mm 22mm 15mm;
+  }
+  @media (max-width:900px){
+    .app{flex-direction:column;}
+    .panel-form{width:100%;max-height:none;}
+    .panel-preview{max-height:none;}
+    .paper{width:100%;min-height:0;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ FORM ============ -->
+  <div class="panel-form" id="formPanel">
+    <div class="brand"><span class="brand-mark"></span><h1>UdhariCrop Business Services Private Limited</h1></div>
+    <div class="brand-sub">Service Agreement Generator</div>
+
+    <div class="field-group">
+      <label>Document Reference No.</label>
+      <input type="text" id="refNo" value="UC-SA-2026-REF NO.1">
+    </div>
+
+    <div class="field-group section-start">
+      <div class="section-label">Service Recipient (Party 2)</div>
+      <label>Business / Firm Name <span class="req">*</span></label>
+      <input type="text" id="recipientName" placeholder="e.g. Mahakali Jewellers">
+    </div>
+
+    <div class="field-group">
+      <label>Business Type</label>
+      <select id="businessType">
+        <option>Proprietorship</option>
+        <option>Partnership Firm</option>
+        <option>Private Limited Company</option>
+        <option>Limited Liability Partnership (LLP)</option>
+        <option>HUF</option>
+        <option>Public Limited Company</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label>Registered / Office Address</label>
+      <textarea id="recipientAddress" placeholder="Full address with city, state, pincode"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Represented By (Authorized Signatory)</label>
+      <input type="text" id="representedBy" placeholder="Full name">
+    </div>
+
+    <div class="field-group">
+      <label>GSTIN (if applicable)</label>
+      <input type="text" id="gstin" placeholder="15-digit GSTIN">
+    </div>
+
+    <div class="field-group section-start">
+      <div class="section-label">Term</div>
+      <label>Effective Date</label>
+      <input type="date" id="effectiveDate">
+    </div>
+
+    <div class="field-group">
+      <label>Contract Period (months)</label>
+      <input type="number" id="contractMonths" value="3" min="1" max="60">
+      <div class="hint">Renewal term will auto-calculate for the same duration, month on month, immediately after this period.</div>
+    </div>
+
+    <div class="field-group section-start">
+      <div class="section-label">Commercial Terms — Schedule B</div>
+      <label>Fee Basis</label>
+      <select id="feeBasis">
+        <option value="monthly" selected>Per Month (recurring)</option>
+        <option value="onetime">One-time for entire Contract Period (advance)</option>
+      </select>
+      <div class="hint">There are no fixed packages — enter the fee agreed with this client.</div>
+    </div>
+
+    <div class="row2">
+      <div class="field-group">
+        <label>Max. Accounts</label>
+        <input type="number" id="maxAccounts" value="100" min="1">
+      </div>
+      <div class="field-group">
+        <label>Monthly Due Date (day)</label>
+        <input type="number" id="feeDueDay" value="11" min="1" max="31">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field-group">
+        <label>Agreed Fee, excl. GST (₹) <span class="req">*</span></label>
+        <input type="number" id="serviceFee" placeholder="e.g. 15000" min="0">
+      </div>
+      <div class="field-group">
+        <label>GST Rate (%)</label>
+        <input type="number" id="gstRate" value="18" min="0" max="28">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="window.print()">⬇ Download / Print PDF</button>
+      <button class="btn btn-secondary" onclick="resetForm()">Reset Fields</button>
+    </div>
+    <div class="hint" style="margin-top:14px;">Every field updates the agreement on the right instantly. Unfilled required fields are flagged in red on the document.</div>
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="panel-preview">
+    <div class="toolbar">
+      <span>Live preview — updates as you type</span>
+      <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">Missing required fields</span></span>
+    </div>
+    <div class="paper" id="paper"></div>
+  </div>
+
+</div>
+
+<div class="print-footer">CONFIDENTIAL — NOT FOR PUBLIC DISCLOSURE</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fields = ['refNo','recipientName','businessType','recipientAddress','representedBy','gstin','effectiveDate','contractMonths','feeBasis','maxAccounts','feeDueDay','serviceFee','gstRate'];
+
+function setDefaultDate(){
+  const t = new Date();
+  $('effectiveDate').value = t.toISOString().slice(0,10);
+}
+
+function fmtDate(d){
+  if(!d) return null;
+  const dt = new Date(d + 'T00:00:00');
+  const dd = String(dt.getDate()).padStart(2,'0');
+  const mm = String(dt.getMonth()+1).padStart(2,'0');
+  const yyyy = dt.getFullYear();
+  return {str:`${dd}-${mm}-${yyyy}`, dt};
+}
+function addMonths(dt, n){
+  const d = new Date(dt);
+  d.setMonth(d.getMonth()+n);
+  return d;
+}
+function fmtDT(d){
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+function ordinal(n){
+  const s=["th","st","nd","rd"], v=n%100;
+  return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+
+function req(val, label){
+  if(val === '' || val === null || val === undefined) return `<span class="missing">[${label} not entered]</span>`;
+  return `<span class="filled">${escapeHtml(String(val))}</span>`;
+}
+function opt(val, fallback){
+  if(val === '' || val === null || val === undefined) return fallback;
+  return `<span class="filled">${escapeHtml(String(val))}</span>`;
+}
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function resetForm(){
+  $('refNo').value='UC-SA-2026-REF NO.1';
+  $('recipientName').value='';
+  $('businessType').value='Proprietorship';
+  $('recipientAddress').value='';
+  $('representedBy').value='';
+  $('gstin').value='';
+  setDefaultDate();
+  $('contractMonths').value=3;
+  $('feeBasis').value='monthly';
+  $('maxAccounts').value=100;
+  $('feeDueDay').value=11;
+  $('contractMonths').value=3;
+  $('serviceFee').value='';
+  $('gstRate').value=18;
+  render();
+}
+
+function render(){
+  const refNo = $('refNo').value || 'UC-SA-2026-REF NO.1';
+  const recipientName = $('recipientName').value.trim();
+  const businessType = $('businessType').value;
+  const recipientAddress = $('recipientAddress').value.trim();
+  const representedBy = $('representedBy').value.trim();
+  const gstin = $('gstin').value.trim();
+  const effDateRaw = $('effectiveDate').value;
+  const months = parseInt($('contractMonths').value || '1', 10);
+  const feeBasis = $('feeBasis').value;
+  const isMonthly = feeBasis==='monthly';
+  const maxAccounts = $('maxAccounts').value || '—';
+  const maxContacts = '4';
+  const feeDueDay = $('feeDueDay').value || '—';
+  const feeRaw = $('serviceFee').value;
+  const baseFee = parseFloat(feeRaw || '0');
+  const gstRate = parseFloat($('gstRate').value || '0');
+
+  const gstAmt = Math.round(baseFee*gstRate/100);
+  const totalFee = baseFee+gstAmt;
+  const feeMissing = feeRaw==='' || baseFee<=0;
+
+  let effStr, contractEndStr, renewStartStr, renewEndStr;
+  if(effDateRaw){
+    const {dt} = fmtDate(effDateRaw);
+    effStr = fmtDT(dt);
+    const endDt = new Date(addMonths(dt, months)); endDt.setDate(endDt.getDate()-1);
+    contractEndStr = fmtDT(endDt);
+    const renewStart = new Date(endDt); renewStart.setDate(renewStart.getDate()+1);
+    renewStartStr = fmtDT(renewStart);
+    const renewEnd = new Date(addMonths(renewStart, months)); renewEnd.setDate(renewEnd.getDate()-1);
+    renewEndStr = fmtDT(renewEnd);
+  }
+
+  const nameF = req(recipientName, 'Business Name');
+  const addrF = req(recipientAddress, 'Address');
+  const repF  = req(representedBy, 'Authorized Signatory');
+  const gstinF = opt(gstin, '<span class="missing">[N/A]</span>');
+  const effF = effDateRaw ? `<span class="filled">${effStr}</span>` : '<span class="missing">[Effective Date not selected]</span>';
+  const periodF = effDateRaw ? `<span class="filled">${effStr} TO ${contractEndStr}</span>` : '<span class="missing">[Contract Period pending]</span>';
+  const renewF = effDateRaw ? `<span class="filled">${renewStartStr} TO ${renewEndStr}</span>` : '<span class="missing">[pending]</span>';
+
+  const allFilled = recipientName && recipientAddress && representedBy && effDateRaw && !feeMissing;
+  $('statusDot').className = 'dot' + (allFilled ? ' ok' : '');
+  $('statusText').textContent = allFilled ? 'All required fields complete' : 'Missing required fields';
+
+  const html = `
+    <div class="doc-mast">UDHARICROP BUSINESS SERVICES PRIVATE LIMITED</div>
+    <hr class="doc-hr">
+    <div class="doc-title">SERVICE AGREEMENT</div>
+    <div class="doc-sub">Payment Follow-up, Credit Management &amp; Recovery Support Services</div>
+
+    <table class="meta">
+      <tr><td class="k">Document Reference:</td><td>${escapeHtml(refNo)}</td></tr>
+      <tr><td class="k">Version:</td><td>2.0 — Corporate Edition</td></tr>
+      <tr><td class="k">Effective Date:</td><td>${effF}</td></tr>
+      <tr><td class="k">Contract Period:</td><td>${periodF}</td></tr>
+      <tr><td class="k">Service Provider:</td><td>UdhariCrop Business Services Private Limited, Surat, Gujarat, India</td></tr>
+      <tr><td class="k">Service Recipient:</td><td>${nameF}</td></tr>
+      <tr><td class="k">Governing Law:</td><td>Laws of India — Jurisdiction: Surat, Gujarat</td></tr>
+      <tr><td class="k">Classification:</td><td>Confidential — Not for Public Disclosure</td></tr>
+    </table>
+
+    <div class="warn">THIS DOCUMENT CONTAINS LEGALLY BINDING OBLIGATIONS.</div>
+    <div class="warn sub">PLEASE READ CAREFULLY BEFORE EXECUTION.</div>
+
+    <div class="page-start">
+    <h3 class="clause" style="text-align:center;">PARTIES TO THIS AGREEMENT</h3>
+
+    <div class="parties-wrap">
+    <div class="party-box">
+      <div class="party-title">PARTY 1 — SERVICE PROVIDER</div>
+      <p><b>UdhariCrop Business Services Private Limited</b></p>
+      <p><b>Business Type:</b> Payment Management &amp; Collection Service Provider</p>
+      <p><b>Registered Office:</b> Surat, Gujarat, India</p>
+      <p><b>Represented by:</b> Mr. Sagar Mansukh Bhai Kachhadiya, Founder &amp; CEO</p>
+      <p><i>Hereinafter referred to as the <b>"Service Provider"</b></i></p>
+    </div>
+    <div class="and-center">AND</div>
+    <div class="party-box">
+      <div class="party-title">PARTY 2 — SERVICE RECIPIENT</div>
+      <p><b>${nameF}</b></p>
+      <p><b>Business Type:</b> ${escapeHtml(businessType)}</p>
+      <p><b>Registered / Office Address:</b> ${addrF}</p>
+      <p><b>Represented By:</b> ${repF}</p>
+      <p><b>GSTIN (if applicable):</b> ${gstinF}</p>
+      <p><i>Hereinafter referred to as the <b>"Service Recipient"</b></i></p>
+    </div>
+    </div>
+    </div>
+    <p style="margin-top:12px;">The Service Provider and the Service Recipient are hereinafter individually referred to as a <b>"Party"</b> and collectively as the <b>"Parties."</b></p>
+
+    <h3 class="clause">RECITALS</h3>
+    <p>WHEREAS, <i>the Service Provider is engaged in the business of providing professional payment collection, follow-up, credit management, and recovery support services through a technology-enabled platform;</i></p>
+    <p>WHEREAS, <i>the Service Recipient is engaged in its stated business and has outstanding receivables from its customers which require systematic follow-up and professional management;</i></p>
+    <p>WHEREAS, <i>the Service Recipient desires to engage the Service Provider to provide the Services as described herein, and the Service Provider is willing to provide the same on the terms and conditions set forth in this Agreement;</i></p>
+    <p>NOW, THEREFORE, in consideration of the mutual covenants, representations, warranties, and agreements contained herein, and for other good and valuable consideration, the receipt and sufficiency of which are hereby acknowledged, the Parties agree as follows:</p>
+
+    <h2 class="article">ARTICLE I — DEFINITIONS AND INTERPRETATION</h2>
+    <h3 class="clause">1.1 Definitions</h3>
+    <p>In this Agreement, unless the context otherwise requires, the following terms shall have the meanings set out below:</p>
+    <table class="meta" style="margin-bottom:18px;">
+      <tr><td class="k">"Agreement"</td><td>Means this Service Agreement together with all Schedules, Annexures, and Addenda attached hereto or incorporated herein by reference, as amended from time to time in writing.</td></tr>
+      <tr><td class="k">"Services"</td><td>Means the payment collection, follow-up, reminder, credit management, and recovery support services described in Schedule A.</td></tr>
+      <tr><td class="k">"Customer Data"</td><td>Means all information, records, and data provided by the Service Recipient relating to its customers.</td></tr>
+      <tr><td class="k">"Confidential Information"</td><td>Means any non-public information disclosed by either Party to the other.</td></tr>
+      <tr><td class="k">"Fees"</td><td>Means the service charges payable as specified in Schedule B.</td></tr>
+      <tr><td class="k">"Account"</td><td>Means one individual customer/party of the Service Recipient whose outstanding receivables are tracked under this Agreement.</td></tr>
+      <tr><td class="k">"Contract Period"</td><td>Means the initial term specified in Article III.</td></tr>
+      <tr><td class="k">"Force Majeure Event"</td><td>Means any event beyond the reasonable control of a Party.</td></tr>
+      <tr><td class="k">"Intellectual Property"</td><td>Means all patents, copyrights, trademarks, trade secrets, software, systems and processes.</td></tr>
+      <tr><td class="k">"Business Day"</td><td>Means any day other than a Saturday, Sunday, or public holiday in India/Gujarat.</td></tr>
+      <tr><td class="k">"DPDP Act"</td><td>Means the Digital Personal Data Protection Act, 2023.</td></tr>
+      <tr><td class="k">"Personal Data"</td><td>Has the meaning ascribed under the DPDP Act, 2023.</td></tr>
+    </table>
+    <h3 class="clause">1.2 Interpretation</h3>
+    <p>References to statutes include amendments; singular includes plural and vice versa; headings are for convenience only; "including" means "including without limitation"; in case of conflict, the main body of this Agreement prevails over Schedules unless stated otherwise.</p>
+
+    <h2 class="article">ARTICLE II — SCOPE OF SERVICES</h2>
+    <h3 class="clause">2.1 Appointment</h3>
+    <p>The Service Recipient appoints the Service Provider, and the Service Provider accepts such appointment, to provide the Services described in Schedule A. The Service Provider acts strictly as an independent contractor and not as agent, partner, employee, or joint venturer of the Service Recipient.</p>
+    <h3 class="clause">2.2 Nature of Services</h3>
+    <p>The Service Provider shall contact the Service Recipient's customers solely on the Service Recipient's behalf through mutually agreed channels (telephone, WhatsApp, SMS, email, or other approved channels). All Services shall be performed professionally, ethically, transparently and lawfully. The Service Provider shall never use illegal, aggressive, threatening, coercive, abusive, or harassing methods — any violation constitutes a material breach.</p>
+    <h3 class="clause">2.3 Reporting Obligations</h3>
+    <p>The Service Provider shall furnish periodic reports (not less than weekly) covering follow-up status, customer responses, outstanding summaries, performance metrics, and escalations — via the UdhariCrop Business Services Private Limited dashboard or another mutually agreed format.</p>
+    <h3 class="clause">2.4 Consent Representation</h3>
+    <p>The Service Recipient represents that it has obtained all necessary consents from its customers under applicable law (DPDP Act 2023, IT Act 2000, TRAI Regulations) to authorize contact by the Service Provider, and shall indemnify the Service Provider against claims arising from failure to obtain such consents.</p>
+    <h3 class="clause">2.5 Exclusions</h3>
+    <p>The Services expressly exclude: (a) guaranteeing actual recovery of amounts; (b) handling, receiving, or holding customer payments in any form; (c) providing legal advice or initiating legal proceedings; (d) disruptions from Force Majeure or third-party platform failures.</p>
+
+    <h2 class="article">ARTICLE III — TERM AND RENEWAL</h2>
+    <p><b>3.1</b> This Agreement shall commence on the Effective Date and remain in force for an initial Contract Period of ${periodF} ("Initial Term"), unless earlier terminated under Article X.</p>
+    <p><b>3.2</b> Upon expiry of the Initial Term, this Agreement shall automatically renew for successive periods of ${renewF} (each a "Renewal Term"), unless either Party gives written notice of non-renewal at least thirty (30) calendar days prior to expiry of the then-current term.</p>
+    <p><b>3.3</b> The Service Provider shall commence Services within five (5) Business Days from receipt of advance Fees and completion of onboarding/data-intake formalities. Delay in the Service Recipient providing complete Customer Data shall extend the onboarding timeline without liability to the Service Provider.</p>
+    <p><b>3.4</b> During any Renewal Term, Fees and terms shall be as agreed in the most recently executed Schedule B or addendum, unless revised by mutual written consent.</p>
+
+    <h2 class="article">ARTICLE IV — FEES, PAYMENT TERMS &amp; TAXES</h2>
+    <h3 class="clause">4.1 Fees</h3>
+    <p>The Service Recipient shall pay the Fees specified in Schedule B, constituting full consideration for the Services. Advance payment is a mandatory condition precedent to commencement. Recurring Fees are due on the date(s) specified in Schedule B; non-payment beyond seven (7) Business Days entitles the Service Provider to suspend Services on three (3) Business Days' notice and charge interest at 1.5% per month (or the maximum permitted by law, whichever is lower). Any Fee revision requires mutual written agreement.</p>
+    <h3 class="clause">4.2 Additional Services</h3>
+    <p>Scope beyond Schedule A — including additional Accounts, increased frequency, or new service lines — requires a separate written addendum before commencement.</p>
+    <h3 class="clause">4.3 Payment Mechanics</h3>
+    <p>The Service Provider shall never receive, hold, or handle customer payments in any form. Customers pay the Service Recipient directly. Fees shall be paid by the Service Recipient to the Service Provider via bank transfer / UPI / NEFT / RTGS to the account designated in writing.</p>
+    <h3 class="clause">4.4 Taxes</h3>
+    <p>All Fees are exclusive of GST and other statutory levies, borne by the Service Recipient. TDS, if applicable, is borne solely by the Service Recipient, who shall gross up payments so the Service Provider receives the full agreed net amount, and shall furnish TDS certificates within the statutory period.</p>
+
+    <h2 class="article">ARTICLE V — DATA PROTECTION, SECURITY &amp; CONFIDENTIALITY</h2>
+    <h3 class="clause">5.1 Data Protection Compliance</h3>
+    <p>Both Parties shall comply with the DPDP Act 2023, IT Act 2000 and Rules, RBI Fair Practices Code, and all applicable data-protection law. The Service Recipient, as Data Fiduciary of Customer Data, is solely responsible for customer consent to data sharing.</p>
+    <h3 class="clause">5.2 Confidentiality Obligations</h3>
+    <p>Each Party shall protect the other's Confidential Information with reasonable care, use it solely to perform this Agreement, and limit access on a need-to-know basis; these obligations survive termination for three (3) years, subject to standard carve-outs (public domain, prior knowledge, independent development, legal compulsion).</p>
+    <h3 class="clause">5.3 Data Security</h3>
+    <p>The Service Provider shall maintain encrypted storage, role-based access, audit trails and periodic security reviews; Customer Data remains the Service Recipient's sole property under a limited license to the Service Provider. Any actual or suspected data breach triggers immediate written notice, mitigation, cooperation, and statutory reporting.</p>
+    <h3 class="clause">5.4 Government &amp; Legal Cooperation</h3>
+    <p>The Service Provider may cooperate with lawful government/investigative authorities, and the Service Recipient consents to disclosure of logs strictly as required for lawful investigation.</p>
+
+    <h2 class="article">ARTICLE VI — INTELLECTUAL PROPERTY RIGHTS</h2>
+    <p>All Intellectual Property of the Service Provider — platform, dashboard, software, processes, templates, methodologies, know-how — remains its sole property; nothing transfers IP to the Service Recipient. The Service Recipient receives a limited, non-exclusive, revocable license to use the dashboard/reports solely to monitor Services during the term, terminating automatically at expiry.</p>
+    <p>The Service Recipient shall not copy, reverse-engineer, or sublicense the Service Provider's technology. Feedback provided by the Service Recipient becomes the Service Provider's property. Customer Data always remains the Service Recipient's exclusive IP.</p>
+
+    <h2 class="article">ARTICLE VII — REPRESENTATIONS AND WARRANTIES</h2>
+    <h3 class="clause">7.1 Representations by Service Provider</h3>
+    <p>The Service Provider represents it is duly organized under Indian law with full authority to perform this Agreement, that performance does not conflict with any law or existing agreement, that Services will be performed with reasonable skill and care, and that personnel are qualified, trained and bound by confidentiality.</p>
+    <h3 class="clause">7.2 Representations by Service Recipient</h3>
+    <p>The Service Recipient represents it is duly authorized to execute this Agreement, that all Customer Data supplied is accurate, complete and lawfully obtained, that it has obtained all necessary customer consents, that it will comply with applicable debt-collection and data-protection law, and that the underlying dues are legally valid and not subject to an undisclosed bona fide dispute.</p>
+
+    <h2 class="article">ARTICLE VIII — LIABILITY AND INDEMNIFICATION</h2>
+    <h3 class="clause">8.1 Limitation of Liability</h3>
+    <p>The Service Provider is not liable for customer non-payment/default, for loss of business/revenue/goodwill arising from customer non-cooperation, or for indirect/consequential/punitive damages. Its maximum aggregate liability shall not exceed Fees paid in the three (3) calendar months preceding the event giving rise to liability, and it bears no liability for customer misconduct during follow-up communications.</p>
+    <h3 class="clause">8.2 Indemnification by Service Recipient</h3>
+    <p>The Service Recipient shall indemnify the Service Provider against claims arising from breach of its representations, inaccurate or unlawfully obtained Customer Data, failure to obtain consents, or claims that communications were unauthorized.</p>
+    <h3 class="clause">8.3 Indemnification by Service Provider</h3>
+    <p>The Service Provider shall indemnify the Service Recipient against breach of confidentiality or willful misconduct/gross negligence of its personnel.</p>
+
+    <h2 class="article">ARTICLE IX — NON-SOLICITATION AND NON-COMPETE</h2>
+    <p>For the term and twelve (12) months thereafter, the Service Provider shall not solicit or engage commercially with any customer of the Service Recipient whose data was shared under this Agreement, outside the Services contemplated herein. For the same period, neither Party shall solicit or hire the other's personnel directly involved in this Agreement without prior written consent. The Parties acknowledge these restrictions are reasonable and that injunctive relief is available in addition to other remedies.</p>
+
+    <h2 class="article">ARTICLE X — TERM, TERMINATION AND CONSEQUENCES</h2>
+    <h3 class="clause">10.1 Termination for Convenience / for Cause</h3>
+    <p>Either Party may terminate for convenience on thirty (30) calendar days' written notice, with Fees payable for Services rendered during the notice period. The Service Provider may terminate immediately for the Service Recipient's uncured payment default, breach of confidentiality/data-protection obligations, or insolvency. The Service Recipient may terminate immediately for the Service Provider's uncured material breach (15 days' cure period).</p>
+    <h3 class="clause">10.2 Consequences of Termination</h3>
+    <p>On termination: Services cease immediately, Confidential Information is returned, and Customer Data is deleted or returned within fifteen (15) Business Days with written certification. Advance Fees are non-refundable on termination for convenience by the Service Recipient. Accrued rights and surviving clauses (Articles V, VI, VIII, IX, XI, XII) continue to apply.</p>
+
+    <h2 class="article">ARTICLE XI — GOVERNING LAW AND DISPUTE RESOLUTION</h2>
+    <p>This Agreement is governed by the laws of India. Disputes shall first be addressed through good-faith senior management discussion within fifteen (15) Business Days, then formal mediation in Surat, Gujarat (costs shared equally) within thirty (30) calendar days, and finally the exclusive jurisdiction of the courts at Surat, Gujarat. Either Party may seek urgent interim or injunctive relief from a competent court without first exhausting these steps.</p>
+
+    <h2 class="article">ARTICLE XII — FORCE MAJEURE</h2>
+    <p>Neither Party is liable for delay or failure (other than payment obligations) caused by a Force Majeure Event, provided prompt written notice is given and reasonable mitigation efforts are made. If a Force Majeure Event continues beyond thirty (30) consecutive calendar days, either Party may terminate on fourteen (14) days' written notice, without prejudice to Fees already due.</p>
+
+    <h2 class="article">ARTICLE XIII — GENERAL PROVISIONS</h2>
+    <h3 class="clause">13.1 Notices</h3>
+    <p>Notices shall be in writing, delivered by registered post/courier, email with read receipt, or WhatsApp to the designated number, and are deemed delivered on actual receipt (courier), within twenty-four hours (email/WhatsApp), or three (3) Business Days after posting (registered post).</p>
+
+    <table class="sched">
+      <tr><th>SERVICE PROVIDER</th><th>SERVICE RECIPIENT</th></tr>
+      <tr>
+        <td>UdhariCrop Business Services Private Limited<br>Attn: Sagar MansukhBhai Kachhadiya<br>Email: udharicrop@gmail.com<br>WhatsApp: +91 97256 34112</td>
+        <td>${nameF}<br>Attn: ${repF}<br>Email: _______________<br>WhatsApp: _______________</td>
+      </tr>
+    </table>
+
+    <h3 class="clause">13.2 Assignment</h3>
+    <p>Neither Party may assign or transfer its rights/obligations without the other's prior written consent, not to be unreasonably withheld.</p>
+    <h3 class="clause">13.3 Amendment and Waiver</h3>
+    <p>No amendment or waiver is binding unless in writing and signed by both Parties; a waiver of one breach does not waive subsequent breaches.</p>
+    <h3 class="clause">13.4 Entire Agreement</h3>
+    <p>This Agreement, with its Schedules and Annexures, constitutes the entire agreement and supersedes all prior negotiations or understandings on the subject matter.</p>
+    <h3 class="clause">13.5 Severability</h3>
+    <p>If any provision is held invalid or unenforceable, it shall be modified to the minimum extent necessary; the remaining provisions remain in full force.</p>
+    <h3 class="clause">13.6 Counterparts</h3>
+    <p>This Agreement may be executed in counterparts, each an original, including via electronic or scanned signature.</p>
+    <h3 class="clause">13.7 Relationship of Parties</h3>
+    <p>The Parties are independent contractors; nothing creates agency, partnership, joint venture, employment, or fiduciary relationship.</p>
+    <h3 class="clause">13.8 Further Assurance</h3>
+    <p>Each Party shall execute further instruments reasonably required to carry out the intent of this Agreement.</p>
+
+    <h3 class="clause" style="text-align:center;margin-top:34px;">EXECUTION PAGE</h3>
+    <p style="text-align:center;">IN WITNESS WHEREOF, the Parties have caused this Agreement to be executed by their duly authorized representatives as of the date first written above.</p>
+
+    <div class="sig-grid">
+      <div class="sig-cell sig-label">FOR AND ON BEHALF OF SERVICE PROVIDER — UDHARICROP BUSINESS SERVICES PRIVATE LIMITED</div>
+      <div class="sig-cell sig-label">FOR AND ON BEHALF OF SERVICE RECIPIENT</div>
+      <div class="sig-cell"><b>Name:</b><br>Sagar MansukhBhai Kachhadiya</div>
+      <div class="sig-cell"><b>Name:</b><br>${repF}</div>
+      <div class="sig-cell"><b>Designation:</b><br>Founder &amp; CEO — UdhariCrop Business Services Private Limited</div>
+      <div class="sig-cell"><b>Designation:</b><br>_______________________</div>
+      <div class="sig-cell"><b>Place:</b><br>Surat, Gujarat, India</div>
+      <div class="sig-cell"><b>Place:</b><br>_______________________</div>
+      <div class="sig-cell"><b>Date:</b><br>${effF}</div>
+      <div class="sig-cell"><b>Date:</b><br>_______________________</div>
+      <div class="sig-cell"><b>Signature:</b><br><img class="stamp-img" src="data:image/png;base64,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" alt="UdhariCrop Stamp"></div>
+      <div class="sig-cell"><b>Signature:</b><br><br>_______________________</div>
+    </div>
+
+    <h3 class="clause" style="text-align:center;margin-top:40px;">SCHEDULE A — DETAILED SCOPE OF SERVICES</h3>
+    <p><b>(a) Customer Credit Management</b> — systematic tracking of outstanding dues, aging-bucket analysis (0–30, 31–60, 61–90, 90+ days), and payment timeline monitoring per Account.</p>
+    <p><b>(b) Automated Follow-up System</b> — WhatsApp reminders, telephone calls, SMS notifications, and task-based follow-up with full audit trails.</p>
+    <p><b>(c) Role-Based Access Control</b> — Admin/Service Recipient: full access. Collection Team: add/edit only, no deletion or export.</p>
+    <p><b>(d) Customer Trust Scoring</b> — payment-behavior history and risk indicators for prioritization.</p>
+    <p><b>(e) Dashboard &amp; Analytics</b> — real-time reports on collection performance, overdue amounts, recovery rates and productivity.</p>
+    <p><b>(f) CRM &amp; Case Management</b> — follow-up notes, payment commitments, dispute remarks, and case history per Account.</p>
+    <p><b>(g) Secure Cloud Infrastructure</b> — encrypted storage, role-based access, automated backups, audit logs.</p>
+    <p><b>(h) Onboarding &amp; Implementation</b> — end-to-end setup, data migration, training, configuration within 5 Business Days of advance receipt.</p>
+    <p><b>(i) Ongoing Maintenance</b> — proactive issue resolution and continuous improvements through the Contract Period.</p>
+    <p><b>(j) Legal &amp; Ethical Compliance</b> — communications comply with RBI Fair Practices Code, IT Act 2000, DPDP Act 2023, TRAI regulations and debt-collection best practices.</p>
+    <p><b>A.2 Account Limits</b> — Services cover a maximum of ${opt(maxAccounts,'[not set]')} customer Accounts under active management at any time. Additional Accounts require a written addendum and add-on Fees.</p>
+
+    <table class="sched">
+      <tr><th>Issue Category</th><th>Target Resolution Time</th></tr>
+      <tr><td>Critical — System Down / Payment Process Blocked</td><td>4–6 Business Hours</td></tr>
+      <tr><td>Major — Core Feature Non-functional</td><td>1–2 Business Days</td></tr>
+      <tr><td>Moderate — Partial Feature Degradation</td><td>2–3 Business Days</td></tr>
+      <tr><td>Minor — Cosmetic / UI / Non-urgent</td><td>3–5 Business Days</td></tr>
+    </table>
+    <p style="font-style:italic;font-size:12.5px;">SLA timelines are measured from written notification during Business Hours. Third-party dependencies (WhatsApp, telecom, cloud) are outside SLA scope. UdhariCrop Business Services Private Limited is not responsible for delays caused by third-party platforms or infrastructure.</p>
+
+    <h3 class="clause" style="text-align:center;margin-top:34px;">SCHEDULE B — COMMERCIAL TERMS &amp; PAYMENT DETAILS</h3>
+    <p>The Fees under this Agreement are not based on any fixed package or standard rate card. They are as mutually agreed between the Parties and recorded below.</p>
+
+    <h3 class="clause">B.1 Agreed Fees — Summary</h3>
+    <table class="meta">
+      <tr><td class="k">Fee Basis</td><td>${isMonthly?'Per month (recurring)':'One-time, for the entire Contract Period (payable in advance)'}</td></tr>
+      <tr><td class="k">Maximum Accounts</td><td>${opt(maxAccounts,'—')}</td></tr>
+      <tr><td class="k">${isMonthly?'Monthly Fee':'Total Fee'} (excluding GST)</td><td>${feeMissing?'<span class="missing">[Fee not entered]</span>':'₹ '+baseFee.toLocaleString('en-IN')+'/-'}</td></tr>
+      <tr><td class="k">GST @ ${gstRate}%</td><td>${feeMissing?'—':'₹ '+gstAmt.toLocaleString('en-IN')+'/-'}</td></tr>
+      <tr><td class="k">${isMonthly?'Total Monthly Fee':'Total Fee'} (including GST)</td><td>${feeMissing?'—':'₹ '+totalFee.toLocaleString('en-IN')+'/-'}</td></tr>
+      <tr><td class="k">Payment Due</td><td>${isMonthly?'In advance for the first month before commencement of Services; thereafter by the '+(feeDueDay===''?'—':ordinal(parseInt(feeDueDay,10)))+' of each calendar month':'In full, in advance, before commencement of Services'}</td></tr>
+      <tr><td class="k">Contract Period</td><td>${months} Month(s), commencing ${effDateRaw?effStr:'[date pending]'}</td></tr>
+      <tr><td class="k">Auto-Renewal</td><td>Yes — unless notice given 30 days prior</td></tr>
+    </table>
+    <p style="font-style:italic;font-size:12px;">All amounts exclude GST unless expressly stated. GST and TDS provisions apply as per Article IV of this Agreement. Any change in Fees requires a written addendum signed by both Parties.</p>
+
+    <h3 class="clause">B.2 Payment Details — Service Provider Bank Account</h3>
+    <p>All Fees shall be paid by bank transfer (NEFT / RTGS / IMPS) to the following account. Please quote the Document Reference No. in the payment remarks.</p>
+    <table class="meta">
+      <tr><td class="k">Company Name</td><td>UDHARICROP BUSINESS SERVICES PRIVATE LIMITED</td></tr>
+      <tr><td class="k">Bank Name</td><td>IndusInd Bank</td></tr>
+      <tr><td class="k">Account Name</td><td>UDHARICROP BUSINESS SERVICES PRIVATE LIMITED</td></tr>
+      <tr><td class="k">Account Number</td><td>255000001691</td></tr>
+      <tr><td class="k">IFSC Code</td><td>INDB0000023</td></tr>
+      <tr><td class="k">Branch</td><td>Surat</td></tr>
+      <tr><td class="k">Bank Address</td><td>IndusInd Bank, G/2 Ground Floor, UTC Building, Udhana Darwaja, Ring Road, Surat, Gujarat – 395002, India.</td></tr>
+    </table>
+
+    <div class="sig-grid">
+      <div class="sig-cell sig-label">SERVICE PROVIDER — Acknowledged &amp; Agreed</div>
+      <div class="sig-cell sig-label">SERVICE RECIPIENT — Acknowledged &amp; Agreed</div>
+      <div class="sig-cell">Name: Sagar MansukhBhai Kachhadiya<br>Date: ${effF}<br>Signature: <img class="stamp-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJIAAACSCAYAAAHZfKMYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFxEAABcRAcom8z8AADRFSURBVHhe7Z13XFTX9uinDzNML8zQEakzzFBGqnixoUhnCkMVBcVesAGWjKBYUCzRWJLcJPea3HtjiiYxdkWKFMGSclvu/b37+fzeX+/9+/56/zzfWnsOI0NHQSU53+R4zt5nmLLP2muvtcvaDBqCWq0WcbmSQk9PTy8qa/KIGCIVnvOin8rwbDZ07cIzg802k/NEYTJZ3UWmh8VUkq9QKLYIBApfTBQEPy6CrNnkzgQQU+cxYTLZl6jLV2OHY4f2cNO+g1RyZLCwqUsedXbx/PlzJp4bGxujRSKRpWDu9SSVShVGbo4EvMi6KeQXvoCv3uRwOIRUNuP06dMpH3/8sQeVZAQGBnoUxPVs1Wg0QVTWcDw9NeTxq9WB2uPHj+fDG+4nN4YAD0QH35UpkUgyqKzRscbcrTpz5sxSKjmMAtM1G3U5LunUeUTkcrl/WcEt/AV/cOaMTzB1ZkgVCktISAjf01NmoLImD5Pp/OR0zS1PW8Szo7mGO4ud+ZxP8fxSwJMLkkqlwSA2o5YhzW8GrUirk8m851HJycPlcivL0v/oWRzfuzQt0KUhuAKBwI+6HhuhUOhNXRK8vLyCtVqtFa+rUpw6Xy6RT0xY16c9jZHJ/Easczbbz8MU5DBAF0nsxif7vL29TVSWiw0bNijx7OPjE2aPbS9nMpnvkhujoLcbukqoaxeXL19m4/loU1M+nssSepbjeUysEY+TqctRyZ7Aa+RFkT8ewYu9e/d+WFtbu5vkvgR+aYGtHnK5KpNKjwTbpvuZB43vF1R6dNKNf/SkLseCRZ1HBto10sTbw12FDsKo44ERoik0PV6DGX5+fgpyZzygHZyL5/yQ68Q2sEQ8zLaH3o7EaxDQyet0bE3wvHjxYqlMJjOSTBqaXz9CocpbLPZRsljcu9AwRFHZAyiYLNYtgYDhKxaIE6m86UGpVPqAFrmC1wVBHdFlEX01FdFXZPZ5fyZ1c4CVc3+KNke2VWWG30uhstCm/1giUYGzMIVwOFzyZZDCuI4kPKvVPq4PHQmRSJmH54rMKzHlpj6igLlcfiWov9/h9UsDKk/N5XqUOtJaOcWxz8gv9fLyfSlNZYu7tcLBeE4UNhiaqevXr09taWnZTm5OBmg+blKXE+bUqVO7oH1ze1T7Hfu7Nm+sWU8lEZ2Hh0cAdT1xwHQmDk8altKc1pVgvWjJDYqjR4+O6CN+8MEHkVACpBUCZ0oNB5/cgPqRE3cn22ZqTaXSkycgIIDIDDS4oryI9vUKhe8wFxm9t6OHjtyhkuOg41ljutPzjc+yMWUyBUtJ9mQBC+k2nnMNt1eTDODEiROlJ0+eDKeSEwYMSqi9LsTgWr1cKwqPMHbAMbbq2hLK4tvHdzsnAPjCL9/bgeAbsNnsM1TShUiE/vGYYE3jOC9fIJWqhtmwL41MppoHtv5KKskoDv/rfru+b1jPSaX5y8DlKb2r8Noc/FkoyQTEYjExnqcNsNwTofQuwpcczTyTgDxeAX2k1el047sCNDQ0NDSvEY3G00uj0mRJpQowYTw1kEW6S14rYGrY4HOz0eiHpJtBx2Lx6uFfB5/Pnw9JYkVMG9DyW+AzXCZwQVh7RnrwMzAznnPs0a1BtsUXpbbI27sdDqetzeKwbkI7mEBePNWAh+E9YDOXze2Izp3VZ6029XOLEu/iY3JRmXLbx2a7zEMTeXn0UzLOArx8P/hImEzersGJ8pifj+Yk/2khlUQ/b45UKt8FX3a3VqsNhCyXDJVmOCRFsa01eM1icepI5qsCrhMx3lus/09QHN5+kmQC4xlgcrncZVeXmLobqEs3h2LSwJdRsdncA3hdHPIM5GdyxhdYoYV4LorpIV2FiEgkJe/zUmAHHJ7XJT1JwzM8ngkNow1GJpMRrzc/spOcIyMi/jfa8M3NzV9BcnK1kMPhkF7l0tjebSRjgoAXG3Ls2LEqKsmAD28qiurWHNh6d1ejw5GbnJx8gbo1cYRCMfGxbLpW0eLgI1IonQXkxhhcvnyZmK9HjhxxuVWIyWRKdzgcg0fkBmrfZHDWLHtiN9EvoAzHfZPq6mru9m3b+vD67LtnixsaGjaTGxRZIT2kPx8U6uRHrlgMVgWei6O6NoJecWsOwI2WUJfDuHjxovDMmTNE8KGkyBegGNSTzMI+gcnJD4vF2oLnvNmP3LpqwPcf1h++devWCvT1L1y4MKoCRDVgNTygOifYOCww6WaFCGWhvn1utekiF69BULPwPEB9fb3xoMOxlUqOhyAn4lG185KN46mTrmFkLMIc1zswbsM+ePDgsnPnziUdPnz4i8FDyZOFyeS0UpcTRyrVzKIuGQXGe8slEgkZ/K2trX2Zng2OLfGaKSfh+4EmZ/JdN+CFzoZScsnPztzOSSvFFwh87dHfbKQS6Am/nAUAgr0JzzlRdzVFsZ0+Sql0XF00FBzMXxr1dWFhTEc0ptlszp/h9HJ2Eqh97NQkDWJF8l3SpSeWy8cd5xoAHjMZ77GHt7lKOjo6mswneRWGjURJpeoY6nJUBsaUBsPhcL+kLl8NDodXS10SylOcDaVM5mVUyVTzcMKGn5+fAGd/SIXSWLyHqmJggAthMlnXwFKYdM/cqIA8kX6gAaxR97dbojtrqm2X3WrdxryeeYWJfynKD27dSWWB3LC7JjyGPBmMRiMONhY4U9CsGG/lFEY8jCqb9VMjpkujHlaSG4OAL4MzLwTO1DQArX4EnFRMJvOiM2c4UJrL4VgBNWzMiStTDshMlr+//xzAPzQ0NNhms/FwlH6gdtHQ0NDQ0NDQ0ND8apFKpSbwS3KcM7ul4EqyiuEAl4GzjcXg7YbrXXBgZ04Zm81fDNa6BJyqUIFAEi8SKcgMwl8VEomfQirVzIcfCs4a60sWi7MHsgfWJLhhT+l0eZuVcx6N6GlyOJy5TCb7Mrg6NfCWvgqFegl1a2aBT57P91wAhbICftBxKhtwzj0xR3YcWbHgUUppzKP4JbPbM+yGR8uyDNfkReG3yUSXPJ+b/jkhfenV2f1Cc2DngmzDjQ01Sf8tKAhpJV5xlqFDjmcKXxaT3Q5noYeH6NVmgr0O+Hx+sJ9fkgDOT6gsgjWut6QgoM87P/hhcUbCVR3DwWAtjfjKbYb4RMiP/1pZaGx3WJM+FxSH/fxOVVpXyPayW65pxjy2IB8k7R0hVxhHZb09YIewUunvw2azH1NZjIyQ0/yVsT/stzF+5plMF7ll6S9+DKJQeC3WaDSJAxONx4Dp7e2t0miUC0FCh3XtF8b1JNkYl9krltwc/D4xUB03eHv7ubpN3iheSq9FcCqHg3xJm+4yb0fmk7wV0f9ek226iV0pBPihQj9tEBl2elVA8UPZql1dvVmGw3Krrov0gBTHPHqHZAIcDveOyWQSvtE5RiKR7HdMBsc1u3RA5yAOhoP0X/r5SRSvtEJvHKC0XJ2uWA1tUQ83WyIfLqpI+w/p/GezGTjUIVZotW7T286ePXvo/Pnzcw8fPkx6kKcFgUAEosz8I5UkrIjrX1iVeH0dlWT4anxdY8pTyblz5wYrboJWq43H8ycffEFmNeaH9kIr+py5p3bP3uDAwBVeXn6GpUuXHt+5ffuIa+imHKFQGAPPCMcmXQPta+J/2NNc8X+xp5tls9nYKpWKdCRPBS0tLQUHDhwgXbDNzc0jDsyeOHFizvz5C7fvdGzwWWc5+1ld8dXjDfUNcx3QSOB9KMSLXr5er29xhUjkHQFK+kMqyahM7Mwtjbn7vn2B087x8BC7jRC+DK2trRyQGNdCoqamprqBRUSDgUJbd+TIkVOObdtUODQOVZsUhCXxu/krE/6xoTC8zzWYA8p8j0wmy6GS0weO/bNYXJxQQMZps039wrLk76LKE7sjcaK5VKia8ua3sbGxAaUTr7dv3+55/PjxLTjlmtwcAupJ6pJh1rdVWaP/6Ro6g0L6CVrI6V2TgGD/OpxcemdgNo+jtIcUmlAo3oHnwTgcDhZUhy2nTp0KgB84KSkbXL1OnjwZBAo3r6GhIe3SpUsjDrfg2JFc7pwCXhzRmZwVMNjwZFvDw8PRYH25Ib6JAk8Cp6BscKYIzNzwtr1ZER1okzA5HCG6HS727Nljpy5HBAvQsdeRDVXGDLpn/2effTZMKU8GHFxDV6gg7foIhcg2a7VBOBFpegsJ5/mA2KKuGDYbPC/tfBA0ya4lD1A1hok2SMYaKIyE2trab440uU2ZmBKUSh/i86XrblmtUX8vtSa1uMbUwEX6KC0t7aXnBUwGFg4CDkwDQlAaqtP6VQVxN9DVYAmFardZWKB014FeWUElGe+++y6Z7DIdyEXexMjM0rVbl8c+rh20qhZgXlUqvV0G7rQikUjQJtnnTL0gL7zzYmHSN3MHhmePHTvmCQXoc+bMmaldHzUKzlmRDEamrlVri21bu3pRl2tuDUh/KZzYYK2/8ij/hAHdlMRkMj+jkgSr8TqZS1EQffsQnATo02H6dQBONQkUsCzkPpmoZI1sRVdpEKxVUECv3fFl4toLqHaD3BIGIyf2m5CK6KdBRXFEkYPP5kcWRk8XIpFWjdXbGtWeVqr7cZs9su9aWprDpS9BB3FYLM4WeGBvLkACPB30uK9TyVERiKRT6pHj9A98SFRyNNBnnMcRCIjL8kahJtWEgchP6Gl5gMHH5zvX8E0cHQ8MxTy5x4vWcyzgwbVizwODETKwxu/tAJ8uVL96uHTzkfLj7yitEU8LSqIfVBdFPygsTekso24NhimVBspQjwUEBMjR3qHy3ciP6jyLZ3vkzx/khd0aIXYNmc7O9ZhgYb4xpFIFVq0AHs/jrjPHCU5Bteo+V1Sb7khtId21Nt1zXmbgNW1ZdE9+ecz9dwp1P27KjereXF3dL7SE986xhT9yhVnIj+gnE3bzjN9UZUXedi2Oowjgcnm3NBqN50wcKOCBzsJmWQbi3wNO8ZhrKm26y6Lc8Ks45ZFpDf1uzAnG8F5/4nB4u3FpCEjwhCf/vfXgimsoNCvOyQNbygeqZh2YEV9DAf4NbuNUXbTAcR4fSiI60VfhfhvVMKD1zkQH1dlV89sFfSp0mPE8vf4VDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NzW8XFs6nhP81KpX/PKlUbfbgehaqVJpsT0+NHrt7Xyb2yYxHIpGESCTKeLFYFYrj8hwOJw3KqozB4KxnMTi1zhUDrBoWg1sF5xIsKJy9xucLlwiFwqmLYfg2IhAIEuAHQ4EIfKAgdrGYrFYmk4vzIDFyyYj92Wq1WsRj8MIZTObvmUx2O5vNNsN7qDw8PIqnZc38mwIntcvl3gEMBrcaoxPADx0xIEWJ4Uf5wKw5ZEvaf0aa/eHB4fB2QZle4fP5szCgJYYmpu7NPKBqaD08yHjYEiic+97eL2bqlqU/I6sDCnyfZmVGtpevK7kmzwl74gpdZDW0nc5L/DgoI6RHUhbb1WjTXdYOngSB8Hg8K4vNakfJAl7L1J4pBb44zg0QsFisdgaDH+LMZTBWz7vkbTW2zSpLexySm/Kh2BrVt90a/ugc3ss13CBTZpC80M7D+fHt2fbQbhJON1N/bUG+7i6Js5I3x215BIPN5uK87G0cjkcKBrt25r7lSKUKjO3jD9LjFoUkX/s4siTyGQn/lR/cdaxywQ/h5jl/seC6E8gaUSdh9Vu3qIfEHLJF9ZIQYmb9PTLvqCiyQ49nBBsA0HE3sSWUSNSuh/JWwuUK4wQC/npQrK4JEVYS0u4y2xLcvdkS1W3MSvjClm1qJXsVTYbq7G+FJYYOeaGplcx3WmX8r20bc+65rThgs3lPsaCgNXQV4FuFXC7PgFYLh6pdazWqlnQpCqOeOWyBP2utC+/6Mp4Pkxg2hjrGECIajY8dChcno2+WSuU74f38xWKccz188UxVWuvKGmuXIiPkOt+ue7rCZupwLcZhMjlkVgmaGs6ctwSl0iuPxeLawdZxBf+piv1bTUV8LxmzXxr9lVuYLlC03rivBjx1nFM9bBbvYPA18HqTWu3tFlgIl0MUxjwk0dZtpsvSVUs7Xfu7sFmsZ7j8y8fnLdFRONMtMDBQxuNwXAGMHLb/JSqJvBdYEvKjLT/2jmvGB06qwgKlkpMGgyFhs08lCWvzrpB0qfHZO2tzb7iWpIJEXVcoNNMTSnOyBEoDZUwqljqyOrV786bk/yarAqzRUMUovL39U/HpUslXAte6DZ60mhf7ZzKhHpdvlel7SHVHdweq/w6QJlyP9+aApt4MlvAJKumiLPqp26xcLy/vKZ0viUA1DB88X7w67V/5maEPhkTgJzpSRVXr1w8oWbRXoPnmUmH93HlOLRD09Jx8yLeJolAoJFqtlizEwS1/rDHX1QXhrdbCGGe4eARMkW+hYSBbYQxw9uxZfUtLS+apU6emJl7raCgkinRocjupJGNVwpPlFfH/cJsA7+kpmXZLOCAgAPdnI0voLTE38rJCv/M1Gx64DNOkhIQaaEH1oDtnVVmtCofDkXn69Ok7UEDTXg0l8B+uec11JkFyHA5WUUR30zrzZ2T7O39/f7RVXL7YVHLmzBm36gOFRFq+U8eaorbktcoq5v6SVGhoI9J09PCxdzw8hN0hwSH7Nq1f337WcXbEmARTjlgsLgNd5FqmaYm8lVgU9c/68kTn/lGIr5evm4i/Khs3biRSeuzYsWUjLQ6MiYnJu3j+4tnqxf8ltUReTUzX9Mxq2Hfg6bEjRwpDQkKajJHGRNyainr59IOGHjSxGBqSUBzdt6Y+8f9otmU5qxu0YlM2+x50hwCqxpa9e/fGNjU1qVGfULfcgEL8Ds+7d9VtXLf49pf1q8/WQNUacKrZoLscWpV2SlaTjwt63QIBA8XdZeXadK3a3PAPXT2IIGlDpxC/FFBAGRcvXkw9sOeAPy7mOXHiBPHfhgKFN+9g48EVpvj4Y3v27BkxygSLwbwimuJVCaMCrdV8DofjWh1ZltiduCnjF4k9vpss1eLzpa4tOV8FKKAiKCASWLeurq7h0KFDw2KSgAJOu/DehZVbt25u3rlzgw+XyyU9l9mmb4Xl8b1hdsMPLgUOHJzAMoupAXwrA1Q1t6Xu5XE/LS1MuolLpUCKhCQC9auybds2Ynju2rWrpGZTjcuMwIJrajz4ybkzZ4p27NixfMDUQNC5RbPAmtQlsEX37S9a+M3gWPK4zs0TasKIa3enFGhKF3I4vB+oJMMe/YDYSSsXPliGZ7FY6WrxpoLGxkYTLiqkkozjzccbDh48OIdKDgO+H2nazXO+DLZGdq/DEB3kBph24F+uxqUdVHr6wB1toYa7DMi8qPb8kpi2PHviHdwLARh9dOOTTz4ZtlfQeJw/f34LKm/QSa6l6tRyeNPRo0eHLRMbkJTcuDYi2db4B4NWC7B2Tn7hz0sArQQ28y4FuinjElnFXZffSzr04UkOW2iMhtvhw4ez3nvvPX9cikplj8uFCxe8QYpIlcE1/w0NDYmQZ4f3ih0IEj8Utda5ORjoJKVV1zXEwWXV+fkFTuv6OwIUAq4+dC0wLtT3LLDO6jJURP8HnxBTSiJrvQB+UN7Anl1jAYXHAwVdDhJCqi0ChbqWupwwUqU3KYR83bOjBVF3NucnPhi0IIdVL5erRmwhpxRoIdDLdn1QbuSd2LzZHfMzY65Q6/1fSNK+fftM+OOp5Ig0H2rOwP3pTp84vQFsIFJFXgUvLy3pFc1zDxVEwarXaHymv5BAJ/mxWCzXB9ljnq0rjGxryNZfJ6sTsYUhN4Dm5uZR9waHqrMUl783OPYdf7fl3SmLPOMFlj62eBZDx4Z8/b+3ZGS4Nv5D6nx8nHv3TSvh4eFiNpv9AZV0YU7+khhxarXPwAoiZk1NDYlpBNJEeh9BN8WDsRcIRmFdXW3dU8ybakBn6kymfm6WrqO+RNc5eDUTVHnWVgwjQqWnD4lEXshkMt02F7AaWhtKIv9FRjGk0hexSsCVMINe2QYOqaG+vn4/FNL7UKUy4fql91QeBxbYcRhBYiQkfDZ/AbR+079oEHTSbKhubns649YlBcaHXijmUqn7vtkgNdhCzYOCIU0zKOaF6G6Qm1OMnCGXYqySvDlX/K3RXRuLojvImB4C37maishFrPhpBRf0wQnF2NUVi4ZbQVjf8ezsb4VgrIEp4Fw/i8092DcLQYKmS3LcEIvly9J0l0UOajf03JTBfd7Mz3AAgkpOL9iZDyd4MCy3fWHN+odL8/TXiU/n6Skhiv3kyZPb4Bh/o/QpAhcnoz6yGO/EFsY+bKKyCUwm+yg8wOkPCzQA+EcJ8GQuU0kCjoFZDDfm2WPu2Ty9iHLkoBE5oLSnGz5fuSAt7TmnMOny1jLjgxyUYuoWgmNw0Z6e8tc3aAnKEZe04/47bmvus8O+VdniegtLQy5JwOgkYTFeE7jzvFdqwGfyfP3jyGJwlah8Cvb76JhTidcHFMIsDudFxxuSF9ZB9gWyGnvKbToHTy7XDN2le1qQq1Rkw6Rc3V1rBjygRRFfuw1KQlVrooLQvF74fD72K60ZGsPRGneb6CqL4VYF+nHOuUnTh0ymIY5vafQPHxb4t9daox+4BbliszkXqf1MxrT8pwsmRoIA3XSVSrtYbupxbUckVAm9cbyfSk4poIjd4gEsN7WRLbYHgYVTJpEo3lwQYaq1QONszO7a4OBg6Uvvaj0KIhHuozk20ALfh2o26e6ZKQeMyxSodrij33gwRSIy9DNspGMywIMJgx8+7hg/fCcclGB6eIxqgb9WOGg7sVgct7gko6FQ+PqhHTVawJbREAgUfjKRCv3DcbtdAHSN5mF/vDP5FgBPNxSHm0G8XRuoDsUe9+idwZGUQanLpCpVnEKk0IHdBVVWx8OCw55PdC3gJXxPT+VC3LVRSG2jNUCB7uFCs6HTtYPVEDCac7NAIBq3Or52Bkx+KCgMIO6G2dh/oiSubQeZ9ZHYfQGDdlK3BuEncLaGxP/CjrthPZjmuCtLs/VtlvyIzmR7eP/OwrgbQ8OPBUNzfxy+y5QMaU0LAoHSB5Q0btLfQ2W5YdU/KreGPd2FUdzzjd3r8vW3ljhsl3lDd60cAKcA7qzsFBfqepuO7uwU25OuVOUFtpI+6qzwz9wGQOEzC+AB4Qy56e8velWwox2HdXg8Hrotbk8UY3UXR90szfch/eEMW2TX7jJde0al4VF4Ucptn7LEH9OXhd+eUx7343aUthLDj9ijwDRHdofadD/zMnVXYvIM11yhGAdgsbjXuFyuHj737atiY8CCqoN6JAXsKOxWGaZs8/U3zBXRV2R5Ee3rcdrMmuinvuagn5sq0lo9rLpHZFiqSPdwQ2bsNdI6ocuD58Gw2fwluBMj6jKRSOQ2A27GAAo9CZc3gFTVQZP8LZU9IgPboKalfexRYvgyGAcPBq8QGAxY+wugevXDpRp8Mpxe6BZafyaCATDn4woB0BnlcHwHRyXYOpPdsE/PZrLPgWR+AtdqiUQ5x8vrNcbXfl2AZGHYQ1SsWP3iobC+h+M+/PAbkMZ5j6hTUDJwyAqDEP8d7n0FUoPTfALgb0NA71heSz/1mwZtJLSN8EfDsbSiosIjIyNDYjAYguFesMlkIk4xmAIxvr6+oUqlMhde/+tZlfQKoHShDsLzRKxqGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoKXEGFIdZwTwKhUJKBi5WlUlUsrh7wVnvPDZabpIGB0TKtNihQo/HXq6SqOIFAkoAHXms0miiNJjBIKg2Qq9VqkVKpjce/VSqVc3g8USSPJ1yGuziLxWIl7uhMfSzNTAbnz4OgREkksnVSqXSxVKrBtTosBoMEV53DYnH2Yix1JpP9Zzg/ZLHYj5lM5ll4yXIWi1sIZzsLDgaDbXMeGLcGD3JdCq9tYbPZffB3PfAenzMYnK/gfJDB4SR5eHjg6g42nANAcNPgWCMQCJJwkTl+N5q3GBCUWVKpcpFMpszj8XgYcEMNzzITHm4jCM0X+LDhvJ3D8cDoktMZFxAXgMxjsVhb2GzO5yBsl+E4xmawcZ25EgQ8RC6XL8MgIagZIW/EFTM0rw+uB0ecLPGUF8u9SbABPofDWc/l8jo4HO4tECJckDLSZidu2GwOXskiZ4De9ZZrieUpDw5Ywno22OLumwavTsQlUvY5j+0l0d2r7XGtK0rjbpClodne/cLl0Xd9s039rj1GRgHvZ4OA4eKYR/BdMbIE31/p7yMVSXGXmrnOKII0rwWwV+KFQnkmCVDO5eoZDOYZ0DZtoG0wGumIK8Jtpn6pzdiRWpr8sLI45XMSYKEo7HGZPfhvn+foHmcUhHfZ8vXdJNjUEr+fFZmz28uzDB1uUQ3zZ7UlFAR3kbAiA+TO6licOaudxIyzRd9cbYn5lgTpK4i7nZUfd33s+AM6Bo/FZa0CwbrHZDM/gnoRh/usgO22BIQMQwG8lsA3vyk8POT+YOdYcB0hJGXQZHwKhX0frt2ibgzGHPtloD24/4sC3x/8qhn9XMusnt2F4W0NK9J6bUuSPlCsDPlFbQm/vznf52ulJbx/ty2qvRYXZ+Ky4Azj1djc8KvDYojmR99NyA7r3bYsoiP9+XMGs2jOg9jy+MdNa+f9vMFmbN2XH9GrzI18FJsf0VNM/QkD3ycv9saaHOOtWVTWiHAZDBNUhptwXIMk2lZqqUhhhTNGn6V5FXDXAbAnloaHh/uA3ZMLRnAXi8Wrh1tuC+IxGFnVkp/J4lRLUO9qW0Dve0VRT+oL4/tLbYbu1Xm61hjUSgURj2ssMfc3Vy7sXGC1fj6gvaZ0JV1BRFdccWL7SsvcK/NxibUlqm2tOeyhSxjs+seRpZE9O5cntG3cmtu1eFPG9WHNGYfFX8tm8eC3spZjwAAMPwO//+2NbPC2gt4OeDlUWGTWJvSMQAMNizxeubjTpzLlkaUYHpTd8KCkzPhH4nIXGHptWcb7A5EUmOnpxyB/4gF2BzFYyF5K4PIj7ijNiX/JLEj/o1dVbG9GhaF/g93Yn12ccsOlTVcl/JK0Ke1/Dlsry+VyY+H3t0K9acA0aGVo/sQYZZBmLHDDFSgsm0Ih8APB2YgaCArTbQm7g/GcVRBxwxsjtVNZ8LB6ldawR+vzDPfXg4E8bnQt7BpQq9WzNRpNInxmnkrlbcIV4biXCcZFgWuMPyfHA9N4DKTxHoapxb+RSOR2eKsEtdx7KUZlhfcLGmtHH2w6SxNuzNuytJVE3rHEtWfnG7oq4JJZGNMRnRN1bxPmD4cP9hazg8lkNgQG6rRatdYy3dHMZiyggeLxQcHlbDaL/4TF8hhxDxgUJLv+mb3M+Khouf6X9826Hkdu7O1Rg7ojCoWfr0qlzVQo1MvFYmX4NHcWesDvCALbpgAEcJlEoh7V6C5KbE9cMb9993rzVZe2raho9Vge++zsipg+FDA3wNtbAPbhE6hkyRjITCaTYZQRepE7gsKjlqvnOqDpgQL6CA6Mi+PWDDlKf/Crz/7HhpqU/2pcHv0v8NSeMwui7tZaor8ZNYxmYKA+UqMJWAjaIvUNu9Uc0GDYA54OWhCDZ4/44DNCTvPNxu8tJTH9O6qzW1XV1f3c0ozrEpPJtcuKC/BSz4BA4bYVTB8fn2R4b9c+Z79JcCtktQwLlx+C+x1yuQy3UMsIClhRxN2CCt2Td9an/vNIXviNUXc8wCEQtVpr1mj8MALeW9nR5+npaYCmtRCHUagsCve9ADISrkuyQ7vW2A2dh8oTvx4pDnYIOB7tIKfxYBGEC7nSYWX3mwA00QKNJwbjZC9kMrEDkTFum18a8yh+dWpPOYYyo7IohFqZSJaGTQqV8dYDzZ6/p6d0IdhlbpF6sOOzOLFvW1EcsZ0YueGdYmtER3qh/pHFpusd2iMvxWEe8O5KZs2aBS22BjfQGbOpw025wFYjlaylpcX38OHDholsaPE2wgSvLNUZNJBVxWRwUIgwMqKL8kVfK4vCHjnsYY9P24dslDwY1EBarS8ayVOyTdObAMsBmqccKvChG1nhrdbM0IeuPil7bLcdN56mkgNwOWzORwqZYi8a4mAHLjGZTMOC1J84cSLu7Nmznxw7dqz70KFDfzh69Oja8+fPz5iKNwyVShrnjPbIquJwuN+mpaW59eDiDker4n9YsSHhrzsq5zw9bU24q6NuuaFRauZLBG8gSPQ0gVHBwZbC3Z5cTXII4xe+Nfa+3Rp9e6vZ0FGS5FdD+r6coUudWuTkyZNBR5oOXYwMi/gHJHeAVvIK1PgusFgs5k3r1jXvqtl+panp8LojR44kgPaZsRXODTFPHO7hIU6B5iydyWB9DVnDNnksMP7bKyfsH1DrnAVVNf/7uevNn7oi+RItpNKmSSR+k42O99pYv369qLq62qUVMN7+u+++u/3MmTNjBtzFeI9aLdmykP/RxY/iz54+3Xnq3GFbTc6/QgpjvztWZOratDz+r2cr4/9KvLytG7fO3bVl2/nGxsZs3MskICCw31vjWwvv87vU1NTN5eXlldnZ2eONAc4sqCkVuM2iD47EczgewzoYK2L7jlUn/0Dyq9Kezq9e3L918KYHGGgYDhzPeiOR2Mfj1KlTAfBAt2/ZsqUWBIk8wI8++iju9OnT2+B3TFTwWZmZmY1VVatbQNuQXXouX2awVyz8S1xxVN/HlYkPT1Qu/vxO45Yvu480HflDc/PB5S0v3jsYyvhW6OzQowaDYdVMbvJHBrQIaCLsyQWhYG1nsTjbnDeGU2V8bF8xp72xMvX2ocqUF3vUoVEK6v+VN+aaat57771I0Da7mpubLbihDzQfNrBBlCA4PDBmtx84cGBYhRkN1GJ1dXXHGxoadmh9fcsTE1NN9Tt31ryzp/7yvlrHnxw7G7NbWsYWSCjoch6H54BLFhj0btuUz3jAm5qFHXPYS81kMjHGu5unguNNFbGtRXZ91067qcNWnNSXYE5+6GrOsDDkcslS7FGmst4ooGEkFy5cqIamai0Yr67JarXba+fv27dvGe6tCoI1oU39jx8/Hvbhhx+K0XuCv/30yKFDl/bt2dNoNpuXgva14OAt9dIBSJNfvrg/wGLon2f16xo64wH31ce+uGQw4nGs8vVtWTPNsMRicahz4zfOZXBVh+0uZY3+LsEW13G0zPTPhqr4H/ZULbw7WNDYEokyHjcBoNJvFBASxf79+9ft3LnTtQE4CBYfNMni7du2fw0aaNStfQZvhLl79+6cxobGj06dOLXv/Hvnq3BDcVO1u7eFQzkgCCkDHaolqR3y6tQf8+0RP2UXBP5t6/Kku772uIfD9syFMl4P/36N+wRQgjTzp6Tg9FKRQGTDqabQpN2DrGG7l4IX4lWS9RnJxyGCTaW/kB1PEayRoNEw1v8wl/ZtAWyioPra2u+ampqGhbZGG6+luaUENM+3+9/Z3w2aygG2z+/6qd2gx4GN3hzOgqDSDHtid1Bx0pO03JTOsbSzhMlk3QM7NFUikS/F6NRU/oxGibsFwbmEw+H9cai7j6Pjefr7uwoMPUTjbEptV6/O/r6kxnqT2AIymTZQqdSOOZb2JkFtBEKyCpq4WQcPHrSAm+3a3ZaCObCF+FBAyISDnYmR8PTU6Afvy5UV81V0Xuw3tRb9vRSb7mlMvuHp6nxju9uMAJwrBdr/T6CVtuAiBeywpW7NXDQaTWK4fzg2Azgb0LXx61CsIXd11qgH6Xlx3+Mua66eVuytdRbGxEBDFx7qsnPnzq36/e9/vwcM4Orp7LnFja1BmFw7ZIIgSUHj2KGp2gDfJRsM8az333+/APKXgldXBNebzp8/vwb+bgG+lvqzseCpVGQrU2ILmefcCbbGdK4rB6fEHvmoPCfifkVOots27BS4cIFRhyYFbmoL19NWBq8FhUJhBo8LVT7uVTZMkMqMzzxLY/u2lRif7Cg09K4qMTxtLNf/D9dcIg5LiJuxDWsOB4M1G4SnEIUGPScqe8pArTFUGCGPc/bs2XUgFAVU1vTg5yfwlChLcHAbk+iYrE3/t1dF2lMZzuasNvVzR975hm0GYaoPCgoKBJsbhWpmCxLYOFa0cUAbbYbkULU/ImVlOBGN/HCmQCDbNJoLiw8XanU6GLgLqawpAQRk0d69e//Z2Nh4A67XgMbRDRWkS5cuSbBZo5LTBhraXl7e+VKpcwhlmb43O8vQU50Rcl1i1d1U5Mf3KnEfF/JiN9j5KEi4DEsuV818QQJtlOvv74+ewzo4hmkknAJrMfTUWCL7Eu1hj4/nR/ZU4k6w1G2mh4e8bqA2DgaaDxlooY3r1q0bU1uNx6mWFsvhQ4eu79+3/9K7J9/de+LYiXLQNiM8mDcD9nZrNH5FlJ1JKDDe8rLpWrW4gRnOz6Kyh4CraFh1oaGhvn5+gbhR68wWJLBxZoGBjQ8GR7MrSeYQCuPa4vJ090pyQ+7ZssPaF+FE+efUD4e/DwJ7fZiHAoatDTTRpHaKhL/xbdy/v7Zh//5WsF8ugDCuaT7YXNDiaHlrh1sAwcDCSpwJkBnZuScrsjs0jdHKydT9R2uOfRiYNuJOeKxVcOxCTYrPADJmtiCB1+GlVnunoqHNZDJ/gKxR3daixLua7KDuvdkhHXW2tLPEwJZKVSaF1GuoHcKsr69Pq6urU2JBgQGrb2lpKQH3ex0YsWloxILtMh8M3U9A2O5DXsvhw4cr4dq/tra2Ztf27SPOvnwbkUqVC3DyP5Vk2Bg2dq6uXWfRP11SpOvYUBD6HU6WG4oHi8X+icHgVoOhHov9eFT+zAV7o7Vaf3TfRSBIOKtvpElajAxdu9Ws76qqSHq8tiim31GQcM1GbVXPlki804XCADcjGuwTSU1NTUZDQ0MydvSBEKmhqavasmXLR2vXrs3euXPngsEa67333qttbm5+CM3WjJk6gd6qTPzCa82O/Sw5x9ieYTY8ImNoZfOupAyeuz6IMCi2T+EsBm2kx+ElZ/YMB2ycBQqFVsfhcNAD+8CZOzo5Ud0aa+Ide3Hql2QTdj6fP1ss9hhxH03QNHKcWwOGsR6EKxa00LCtJqEJCweNtYBKzhiUEmU87m5LJV3gxL6KhEfvVMT3r6ayhsA8wGSyDwqFQm+BQDShoZoZAU4rlUo9F2MPLWilB5CFK0mHkRH7J2Ou8VqiJbJ3UZ7+Xoo59l5gUeoXpLdYJlPhDEi30WzQLinYZLW2topAUFaDRnp79kV+RcBT9ZfJlGRfekv8Db0l5t5Rq7Gtqji+M7l6cb/UsanH1fs/hAgwI76DcyCfL8nAnTyd2b8SqIlbuM+zhZrgP6LrvCzi67DsiPvbsmZ3uIQCe2rhxBSL5ZmenjLssEQhkoDwnAIttO7EiRPlr8MVf13w+eoQT08FjtmxKwI/9rCn/Hl2VdLnLoegMLG9qBzcfio5GKinzHfByF6HTopCocCOyF8fUMuKcF0Y/NhjIEyjTiVBsiO7l+VH3K+2GO/Els7pzC2LbyNTSMQKcZJQ+uud6C4SKSM8PZWkEmWFfuKbH3WtEB2KzMDL2hJD167CyI5RB4VZLG4xk8n5GIdEqL6jXyfQNIFikuEu0QrQTBjyxeWNDMVuvFFeaOzIsUQ92Jwf3bpxUfwdVw2E94lRennhtNRfFXK5VzKO9sMlM934ldPlj+qck6fr2FcU11Fvjrm/pQSae8wfCocjSGIyWTj/3Qc0/3yRSDTqQs1fBRgIAnfLxrYbBKmHx+MNmwYxlFLDw0XF+s6dVl3PwvKEh+WFMXcWq9UMkUKhtvj5+YVQL5uxoD0kVShsYh8f5cqMdrU16ZsQu77N3xzeuqLQ0LOrMvbxiMIzANieaeDud0G5YnOWwOP9Ctz9iQAahfxguOSCYXh1rMFcMo4ENpKj4j8eq1J6SwsNXVutui6XvYDTTHBZDzyNmTgTEEMRpg6ea4VjZ8X69iJ7ROu+Ml0XqSSj916DEcVmL8IyhEu5VKqOQe/Yeec3AgoAeHNZeAmFcQZspjrnneHYbM/ZpQlfQWHbRhicdIIdn1qt7zKp9O2fpwyC4yuRqNGjGnOFrDXjurok69qoQ0AgQFVgb34KlqMSHRGonL/ZFbe4nDkH17HD9RYQpqvYVeC89ZJoNJ5yuXquQKCMZzC836YVFDyhUGry9JSkYyWi8l4KdFg4HO5VEKLDOBYnkcgzGAy/EYOM/aaAmpkARyLVz3QNaxp165VA414sViSB3fk7jN1IZb82sAkXechTwcFIm6pApKC9cbjoOhyzZTIvg0gkw+VLNAPgUiOoaRZ8+FBcBeDK3gFDfNLtfbXpjtSSeNdoYrxYVzYAGvqgqfLkci00geoY/Cys3XBrzFmK46FUQtuiVIrh/eIkEkW6QKzJgfdFu2fY+1qTflbkRT8dN7blCASAxr4LlWwtg6EWwWdZsV+OukczFKi9gVBAC/EBQ+1rAJf2Jg6RULfHpGDWT/HW2U/PlRr64qqS+uuXz+3QW5O6FObkayN7PToGD+c6qYQqb6VUuQCu9TjhXir1icVgFPA9SlQqTTYeXl7eJVptgFWlCjDha+BeuFAoX8rnewVTwjhmhyhOSMuLeHAgX9edag2712SPfIAhaSaClslk/wWOZjL2JlPNg+afDrY1UaCp8xGLVVhgGK32HRCqPhCoUfuOVi3pMJXMayNryFamtqsxeps15Il6eeTjvSuS/hZXmfr4cFHsdTLcAsIlWBx8Z6q9PCaJcJt119fhaPUwJ30815Z4tc4c3T43N7J9s1nfNRdXD5eEPtlRGNw1tzDmu+iy5O9xQt6I0zvg9yfBb+5x9lSrRXy+ZDaWCXWbZrLg5H+wA/JAlaP3kgiq/TqXyz2FWsH5ipHJCLkksRjubrCEPIwtDH68y6brCLAxnrPt+t51cJ1qjb7ra9ff2mnTXdNak743VM3v21wR+89NJYauxSQUsrE9zBrXZciL7g7CLgg4RBXJ7YvKf3ct0prUIsDYlKsW/rBive1aTLXtjnRb8Y8RVn3fKmvUj6QHvijqG41Zd/edXMON8KzQm9FZgXe3ky8G6HQO3sCS9MHodDoeaJ4DIDw3IZkOB18gEOeCcU4HJJ0qfHx8lLhaF+wcHA0XgUDthqMDtNVOSI9qc6AQoAvtSGvlVIb/XWyP6NloCbkeW2JssxfqO1fhAy0MfLS+YPb9c/mGazvtpra8lTFP1OaAvl05/n9Lz4nsq8qNaiWrWCyRHYXmsD4y4Gye9azeHPzsg+q0f+Rv2vQLadZsulZRQVjnKnv4U9dUFdR+1HSY0fCE37AWfks7KKcWSIPdJtKB8MylbaBpBufXqFSqNLRTQKbU8BDscFyDpuASHNg3NWHjGefzpEdfi0kLbHVNry0z9swq07dZquFege5+6dK4NjIXym64ftwcebsRrzG8TJHhYXGe4WbJMgNZ+TIJ2Avhe37E5fLuwPeuQo9OIlGHgK2VDsdvO/ramwLjC4HxmQ0PIAGaBvRmZsHDqYNafgMe1p/hGufsoPf3JlabYvMVDk3xcmiuPoTvcgfOjfB9w00mkxBnL0JlyIHvPHPjFP1KYeFDwX4paAKXgAdohNqOswON8BDXwPkgPNQvQci+gAd6kMfj1YGw4Ug7DnBi5+VkugFQSPBvFPB+KXDsQCGB41M4sLOwGT4To9Qa0UgWcoXR+J1wYBYECMfC3tqVwzSjAG4zbiSTAk1iEq5qQS0GeVoqspnQw8MjGR76SrjGB482Vy114LBNLdzD88CB+fiaTZC/CgQIPUUJriBGmwZD8MF7LwENmQifmQyCPMlmj2Ymwvbz8yN9QqglNBqNF9oos2fPToZm0gbn5eAdlsBRHBQUVB4WFlYIx1yM8oGvxb+Bv43AzlR4r5kfqIGGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhuY1w2D8f2lKSLia4kGEAAAAAElFTkSuQmCC" alt="UdhariCrop Stamp"></div>
+      <div class="sig-cell">Name: ${repF}<br>Date: _______________<br>Signature: _______________</div>
+    </div>
+    <p style="font-style:italic;font-size:12px;">This Schedule B forms an integral part of the Service Agreement between UdhariCrop Business Services Private Limited and the Service Recipient and is read together with the main Agreement and Schedule A.</p>
+
+    <div class="end-mark">— END OF AGREEMENT —</div>
+  `;
+  $('paper').innerHTML = html;
+}
+
+fields.forEach(id => $(id).addEventListener('input', render));
+setDefaultDate();
+render();
+</script>
+</body>
+</html>
